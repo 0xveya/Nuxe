@@ -6,6 +6,7 @@ export import nuxe.match;
 export import nuxe.io.mapped_file;
 export import nuxe.io.reader;
 export import nuxe.format.bhd5;
+export import nuxe.format.msb;
 export import nuxe.config.game;
 export import nuxe.binder.hash;
 export import nuxe.binder.keys;

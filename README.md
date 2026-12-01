@@ -7,14 +7,17 @@ original does much more, and this isn't guaranteed to be faster on your machine.
 
 ## Current support
 
-**DS2 only for now.** You can inspect headers, extract one file, or unpack a game
-directory, including RSA headers and AES payloads. Scholar of the First Sin has
+**Archive extraction is DS2 only for now.** You can inspect headers, extract one
+file, or unpack a game directory, including RSA headers and AES payloads. Scholar of the First Sin has
 been checked against the original unpacker. The original DS2 uses the same code
 path but hasn't been checked against a full installation here.
 
 There are no original filenames yet: outputs use numbered bucket/file paths.
 Other games and executable patching aren't implemented. Use the original Nuxe
 if you need its wider game support and features.
+
+Uncompressed PC DS1/DSR and DS2 Scholar MSBs can also be inspected for map
+placements with `inspect-map`. This does not add archive extraction for DS1.
 
 Extraction uses parallel workers with bounded buffers and buffered copying by
 default. Linux kernel copying is optional through `--copy-mode auto`, with
@@ -126,6 +129,37 @@ header decryption only; the selected payload is copied by one worker.
 
 All commands support `--help`. Errors go to stderr and return a nonzero exit
 status; inspection JSON and successful extraction summaries go to stdout.
+
+## Inspect map placements
+
+```nu
+./build/linux/x86_64/release/nuxe inspect-map /path/to/m10_02_00_00.msb --game ds1
+./build/linux/x86_64/release/nuxe inspect-map /path/to/m10_04_00_00.msb --game ds2-scholar
+```
+
+The command reads an uncompressed MSB and writes JSON containing each part's
+original name, type, model index, file offset, XYZ position, rotation in degrees,
+scale, and DS1 entity ID. DS1/DSR PC files are already loose under
+`map/MapStudio`. Extract DS2 MSBs from `GameDataEbl` first. Inputs remain read only.
+Names are converted from CP932 or UTF-16LE to UTF-8. Invalid offsets, malformed
+text, unsupported headers and non-finite transforms return a diagnostic.
+
+Positions use native map-local coordinates with Y up. Parts include geometry and
+unused objects, not just interactive locations. DS2 enemy generators live in
+separate parameter data; this export does not include them. Entity IDs are not
+event flags or proof that an enemy is dead. No meshes, treasure/event decoding,
+save progress, DCX decompression, console MSBs or original DS2 MSBs are supported
+by this command.
+
+`import nuxe.format.msb;` exposes
+`parse_msb_parts(std::span<const std::byte>, msb_format)` as
+`result<std::vector<map_part>>`, independent of the CLI and JSON library.
+
+The exporter was compared with JKAnderson/SoulsFormats at `9c0da6b0`: all 38,196
+part names, types, positions, rotations, scales and DS1 entity IDs matched across
+18 installed DSR gameplay MSBs and 28 DS2 Scholar MSBs. This verifies file
+extraction, not live player alignment or gameplay completion state.
+ASan/UBSan checks also passed 284 valid, truncated and mutated input cases.
 
 ## Calling it from C++
 

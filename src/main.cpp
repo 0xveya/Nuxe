@@ -4,6 +4,7 @@
 
 import nuxe.cli.diagnostics;
 import nuxe.cli.inspect;
+import nuxe.cli.inspect_map;
 import nuxe.cli.extract;
 import nuxe.cli.unpack;
 
@@ -15,6 +16,8 @@ fn main(int argc, char **argv) -> int {
         let exit_code = 0;
         let inspect = nuxe::cli::inspect_command{};
         inspect.attach(app, exit_code, diagnostics);
+        let inspect_map = nuxe::cli::inspect_map_command{};
+        inspect_map.attach(app, exit_code, diagnostics);
         let extract = nuxe::cli::extract_command{};
         extract.attach(app, exit_code, diagnostics);
         let unpack = nuxe::cli::unpack_command{};
